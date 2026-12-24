@@ -1,0 +1,1285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<meta name="theme-color" content="#4a0e18" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Paris Billing" />
+<link rel="icon" href="data:," />
+<title>The Paris Desserts — Billing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --maroon:#4a0e18; --maroon2:#631525; --maroon3:#7d1f31;
+    --gold:#c9a24b; --gold2:#e3c87e; --gold-soft:#f3e7c8;
+    --bg:#faf5ec; --card:#fffdf8; --ink:#2b1418; --muted:#8a6f63;
+    --line:#e9dcc4; --green:#1e7a46; --red:#b3261e; --amber:#9a6a00;
+    --shadow:0 10px 30px rgba(74,14,24,.10);
+    --radius:16px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Outfit",system-ui,-apple-system,"Segoe UI",sans-serif;
+    padding-bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  button,input,select,textarea{font:inherit}
+  button{cursor:pointer;min-height:40px}
+  input,select,textarea{min-height:44px}
+  h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;margin:0}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 14px}
+
+  /* ---------- header ---------- */
+  header{background:linear-gradient(160deg,var(--maroon) 0%,var(--maroon2) 62%,var(--maroon3) 100%);color:#fff;
+    padding:20px 0 0;position:relative;overflow:hidden}
+  header::after{content:"";position:absolute;inset:auto -60px -90px auto;width:260px;height:260px;border-radius:50%;
+    border:1px solid rgba(227,200,126,.35);box-shadow:0 0 0 26px rgba(227,200,126,.05),0 0 0 58px rgba(227,200,126,.04)}
+  .brand{display:flex;align-items:center;gap:14px;position:relative;z-index:1}
+  .monogram{width:54px;height:54px;flex:0 0 54px;border:1.5px solid var(--gold);border-radius:50%;
+    display:grid;place-items:center;font-family:"Cormorant Garamond",serif;font-size:27px;font-weight:700;color:var(--gold2);
+    background:rgba(255,255,255,.05)}
+  .brand h1{font-size:32px;line-height:1;font-weight:700;letter-spacing:.2px}
+  .brand h1 em{color:var(--gold2);font-style:italic}
+  .brand p{margin:4px 0 0;color:#ecd9b8;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+  .head-stats{display:flex;gap:10px;margin:16px 0 18px;position:relative;z-index:1;flex-wrap:wrap}
+  .hstat{background:rgba(255,255,255,.08);border:1px solid rgba(227,200,126,.35);border-radius:12px;padding:8px 12px;flex:1 1 0;min-width:0}
+  .hstat b{display:block;font-size:18px;color:#fff;line-height:1.15;white-space:nowrap}
+  .hstat span{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#e8d3a6}
+
+  /* ---------- tabs ---------- */
+  nav.tabs{position:sticky;top:0;z-index:40;background:var(--maroon);padding:0 0 12px}
+  nav.tabs .wrap{display:flex;gap:8px;flex-wrap:wrap;padding-top:2px}
+  .tab{flex:1 1 30%;background:transparent;border:1px solid rgba(227,200,126,.45);color:#f0dfba;border-radius:999px;
+    padding:9px 16px;font-weight:600;font-size:14.5px;min-height:42px}
+  .tab.active{background:var(--gold);border-color:var(--gold);color:var(--maroon)}
+
+  main{padding:18px 0 10px}
+  .view{display:none}
+  .view.active{display:block}
+  .section-title{font-size:27px;font-weight:700;color:var(--maroon);margin:4px 0 2px}
+  .section-sub{color:var(--muted);margin:0 0 14px;font-size:14px}
+
+  /* ---------- billing layout ---------- */
+  .billing-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+  .billing-grid>*{min-width:0}
+  @media(min-width:920px){
+    .billing-grid{grid-template-columns:minmax(0,1fr) 380px}
+    .bill-panel{position:sticky;top:76px}
+    body{padding-bottom:40px}
+    .cart-bar{display:none !important}
+  }
+  .search-row{display:flex;gap:10px;margin-bottom:12px}
+  .search-row input{flex:1;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--card);font-size:16px;min-width:0}
+  .search-row input:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;padding:2px 2px 12px}
+  .chip{flex:0 1 auto;border:1.5px solid var(--line);background:var(--card);color:var(--maroon);border-radius:999px;
+    padding:8px 15px;font-weight:600;font-size:13.5px;min-height:40px}
+  .chip.active{background:var(--maroon);border-color:var(--maroon);color:var(--gold2)}
+  .cat-title{display:flex;align-items:center;gap:12px;margin:20px 0 10px}
+  .cat-title h3{font-size:23px;color:var(--maroon);font-weight:700;white-space:nowrap}
+  .cat-title::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gold),transparent)}
+  .menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px}
+  @media(max-width:420px){.menu-grid{grid-template-columns:1fr 1fr}}
+  .item{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);padding:13px 13px 11px;
+    text-align:left;width:100%;display:flex;flex-direction:column;gap:6px;transition:border-color .15s,transform .1s;position:relative}
+  .item:active{transform:scale(.98)}
+  .item.in-cart{border-color:var(--gold);background:#fffaf0;box-shadow:var(--shadow)}
+  .item .name{font-weight:600;font-size:14.5px;line-height:1.3;color:var(--ink)}
+  .item .row{display:flex;align-items:center;justify-content:space-between;margin-top:auto}
+  .item .price{font-weight:800;color:var(--maroon);font-size:16px}
+  .item .add{width:34px;height:34px;border-radius:50%;background:var(--maroon);color:var(--gold2);display:grid;place-items:center;font-size:20px;font-weight:700;line-height:1}
+  .item .qty-badge{position:absolute;top:-8px;right:-6px;background:var(--gold);color:var(--maroon);font-weight:800;
+    min-width:26px;height:26px;border-radius:999px;display:grid;place-items:center;font-size:13px;padding:0 7px;
+    box-shadow:0 3px 8px rgba(74,14,24,.25)}
+  .no-results{color:var(--muted);text-align:center;padding:34px 10px;font-size:15px}
+
+  /* ---------- bill panel ---------- */
+  .bill-panel{background:var(--card);border:1.5px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+  .bill-head{background:var(--maroon);color:#fff;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .bill-head h2{font-size:24px;font-weight:700}
+  .token-pill{background:var(--gold);color:var(--maroon);font-weight:800;border-radius:999px;padding:6px 14px;font-size:14px;white-space:nowrap}
+  .bill-body{padding:16px 18px 18px}
+  .field label{display:block;font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+  .field input,.field select,.field textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px 13px;background:#fff;font-size:16px}
+  .field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+  .cart-lines{margin:14px 0 4px}
+  .cart-empty{color:var(--muted);text-align:center;padding:20px 8px;border:1.5px dashed var(--line);border-radius:14px;font-size:14.5px}
+  .line{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f0e6d2}
+  .line:last-child{border-bottom:none}
+  .line .l-name{flex:1;min-width:0}
+  .line .l-name b{display:block;font-size:14.5px;line-height:1.3}
+  .line .l-name span{font-size:12.5px;color:var(--muted)}
+  .stepper{display:flex;align-items:center;gap:2px;background:#f7efdc;border-radius:999px;padding:3px}
+  .stepper button{width:36px;height:36px;min-height:36px;border:none;border-radius:50%;background:#fff;color:var(--maroon);
+    font-size:19px;font-weight:800;line-height:1;box-shadow:0 1px 4px rgba(74,14,24,.14)}
+  .stepper .q{min-width:28px;text-align:center;font-weight:800;font-size:15px}
+  .line .l-amt{font-weight:800;color:var(--maroon);min-width:62px;text-align:right;font-size:15px}
+  .totals{margin-top:12px;border-top:2px solid var(--gold-soft);padding-top:12px;display:grid;gap:7px;font-size:15px}
+  .totals .t-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .totals .t-row span{color:var(--muted)}
+  .totals .grand{font-size:21px;font-weight:800;color:var(--maroon);border-top:1px dashed var(--line);padding-top:10px;margin-top:3px}
+  .totals .grand span{color:var(--maroon)}
+  .discount-row{display:flex;gap:8px;align-items:center}
+  .discount-row input{width:92px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font-size:16px;text-align:right;min-height:42px}
+  .seg{display:flex;background:#f7efdc;border-radius:999px;padding:3px;gap:2px}
+  .seg button{border:none;background:transparent;border-radius:999px;padding:8px 14px;font-weight:700;color:var(--muted);min-height:38px;font-size:14px}
+  .seg button.active{background:var(--maroon);color:var(--gold2)}
+  .pay-seg{width:100%;margin-top:6px}
+  .pay-seg button{flex:1;padding:10px 6px;font-size:15px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:13px;border:1.5px solid transparent;
+    padding:12px 16px;font-weight:700;font-size:15.5px;min-height:50px;text-decoration:none}
+  .btn-primary{background:var(--maroon);color:#fff;width:100%}
+  .btn-gold{background:var(--gold);color:var(--maroon);width:100%}
+  .btn-outline{background:#fff;border-color:var(--line);color:var(--maroon)}
+  .btn-danger{background:#fff;border-color:#f0c9c6;color:var(--red)}
+  .btn-sm{min-height:42px;padding:8px 13px;font-size:14px;border-radius:11px;width:auto}
+  .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .btn-stack{display:grid;gap:10px;margin-top:16px}
+  .edit-banner{display:none;background:#fff4d6;border:1.5px solid var(--gold);border-radius:13px;padding:11px 14px;margin-bottom:14px;font-size:14.5px}
+  .edit-banner.show{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .edit-banner button{border:none;background:transparent;color:var(--red);font-weight:800;min-height:40px;padding:6px 8px}
+  .success{display:none;background:#e9f6ee;border:1.5px solid #bfe3cd;border-radius:16px;padding:15px 17px;margin-bottom:16px}
+  .success.show{display:block}
+  .success b{color:var(--green);font-size:16.5px}
+  .success p{margin:4px 0 12px;color:#3c5a47;font-size:14.5px}
+  .success .btn-row{margin-top:0}
+
+  /* sticky cart bar (phone) */
+  .cart-bar{position:fixed;left:12px;right:12px;z-index:50;
+    bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:var(--maroon);color:#fff;border:none;border-radius:16px;padding:14px 18px;width:calc(100% - 24px);
+    display:none;align-items:center;justify-content:space-between;box-shadow:0 14px 34px rgba(74,14,24,.4);font-size:16px}
+  .cart-bar.show{display:flex}
+  .cart-bar b{color:var(--gold2);font-size:18px}
+
+  /* ---------- generic cards / lists ---------- */
+  .card{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:0 4px 16px rgba(74,14,24,.05)}
+  .grid2{display:grid;grid-template-columns:1fr;gap:14px}
+  @media(min-width:820px){.grid2{grid-template-columns:1fr 1fr}}
+  .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:11px;margin-bottom:16px}
+  .stat{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+  .stat span{display:block;font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+  .stat b{display:block;font-size:24px;color:var(--maroon);margin-top:3px}
+  .stat small{color:var(--muted);font-size:12.5px}
+  .stat.hero{background:var(--maroon);border-color:var(--maroon)}
+  .stat.hero span{color:#e8d3a6}.stat.hero b{color:#fff}.stat.hero small{color:#ecd9b8}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:end}
+  .toolbar .field{flex:1 1 160px}
+  .bill-card{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:11px}
+  .bill-card .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .bill-card .tok{font-weight:800;color:var(--maroon);font-size:16.5px}
+  .bill-card .meta{color:var(--muted);font-size:13px;margin-top:2px}
+  .bill-card .amt{font-weight:800;font-size:19px;color:var(--maroon);white-space:nowrap}
+  .bill-card .items{font-size:13.5px;color:#5c4340;margin:9px 0 0;line-height:1.55}
+  .pay-tag{display:inline-block;background:var(--gold-soft);color:#7a5c14;font-weight:700;font-size:11.5px;
+    border-radius:999px;padding:3px 10px;letter-spacing:.05em;text-transform:uppercase;vertical-align:2px;margin-left:7px}
+  .card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .empty{color:var(--muted);text-align:center;padding:36px 14px;font-size:15px}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .form-grid .full{grid-column:1/-1}
+  @media(max-width:520px){.form-grid{grid-template-columns:1fr}}
+  .txn{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #f0e6d2;align-items:center}
+  .txn:last-child{border-bottom:none}
+  .txn b{font-size:15px;display:block}
+  .txn small{color:var(--muted);font-size:12.5px}
+  .txn .amt-in{color:var(--green);font-weight:800;white-space:nowrap}
+  .txn .amt-out{color:var(--red);font-weight:800;white-space:nowrap}
+  .icon-btn{border:1.5px solid var(--line);background:#fff;border-radius:10px;width:40px;height:40px;min-height:40px;
+    color:var(--red);font-size:16px;flex:0 0 40px}
+  .att-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #f0e6d2;flex-wrap:wrap}
+  .att-row:last-child{border-bottom:none}
+  .att-row .who{flex:1;min-width:120px;font-weight:600;font-size:15.5px}
+  .att-row .who small{display:block;color:var(--muted);font-weight:400;font-size:12.5px}
+  .att-seg button{padding:8px 13px}
+  .note-box{background:#fff8e8;border:1.5px solid var(--gold);border-radius:var(--radius);padding:15px 17px;font-size:15px;line-height:1.6}
+  .note-box b{color:var(--maroon)}
+  ol.steps{margin:8px 0 0;padding-left:20px;line-height:1.75;font-size:15px}
+  .bar-row{display:grid;grid-template-columns:minmax(110px,1fr) 2fr auto;gap:10px;align-items:center;padding:7px 0;font-size:14px}
+  .bar-track{background:#f1e7d0;border-radius:999px;height:12px;overflow:hidden}
+  .bar-fill{background:linear-gradient(90deg,var(--maroon3),var(--gold));height:100%;border-radius:999px;min-width:2px}
+  .toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);z-index:90;background:var(--maroon);color:#fff;
+    padding:13px 20px;border-radius:13px;font-weight:600;font-size:15px;opacity:0;pointer-events:none;transition:.25s;
+    bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));box-shadow:0 14px 34px rgba(74,14,24,.4);
+    max-width:calc(100vw - 32px);text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  footer{color:var(--muted);text-align:center;font-size:13px;padding:26px 14px 8px;line-height:1.7}
+
+  /* ---------- print slips ---------- */
+  #printArea{display:none}
+  @media print{
+    body{padding:0;background:#fff}
+    body>*:not(#printArea){display:none !important}
+    #printArea{display:block}
+    .slip{width:78mm;margin:0 auto;padding:6mm 2mm;color:#000;font-family:"Courier New",monospace;font-size:12.5px;line-height:1.5}
+    .slip + .slip{page-break-before:always}
+    .slip .c{text-align:center}
+    .slip .shop{font-family:Georgia,serif;font-size:21px;font-weight:bold;letter-spacing:.5px}
+    .slip .sub{font-size:11px;letter-spacing:2px;text-transform:uppercase}
+    .slip .token{font-size:34px;font-weight:bold;text-align:center;margin:4px 0}
+    .slip .kind{font-size:15px;font-weight:bold;text-align:center;letter-spacing:3px;border:2px solid #000;padding:3px;margin:6px 0}
+    .slip hr{border:none;border-top:1px dashed #000;margin:7px 0}
+    .slip table{width:100%;border-collapse:collapse}
+    .slip td,.slip th{padding:2.5px 0;vertical-align:top;text-align:left}
+    .slip .r{text-align:right}
+    .slip .qty{font-size:17px;font-weight:bold}
+    .slip .grand{font-size:17px;font-weight:bold}
+    .slip .foot{text-align:center;margin-top:8px;font-size:11.5px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <div class="monogram" aria-hidden="true">P</div>
+      <div>
+        <h1>The Paris <em>Desserts</em></h1>
+        <p>Billing &middot; Counter App</p>
+      </div>
+    </div>
+    <div class="head-stats">
+      <div class="hstat"><b id="hsSales">₹0</b><span>Today's sales</span></div>
+      <div class="hstat"><b id="hsBills">0</b><span>Bills today</span></div>
+      <div class="hstat"><b id="hsToken">1</b><span>Next token</span></div>
+    </div>
+  </div>
+  <nav class="tabs" aria-label="Sections">
+    <div class="wrap" id="tabBar">
+      <button class="tab active" data-view="billing">Billing</button>
+      <button class="tab" data-view="bills">Bills</button>
+      <button class="tab" data-view="accounts">Accounts</button>
+      <button class="tab" data-view="staff">Staff</button>
+      <button class="tab" data-view="reports">Reports</button>
+      <button class="tab" data-view="settings">Settings</button>
+    </div>
+  </nav>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ BILLING ============ -->
+  <section class="view active" id="view-billing">
+    <div class="success" id="successBox" role="status">
+      <b id="successTitle">Bill saved</b>
+      <p id="successText"></p>
+      <div class="btn-row">
+        <button class="btn btn-gold btn-sm" id="reprintBoth">Print Both Slips</button>
+        <button class="btn btn-outline btn-sm" id="reprintKitchen">Kitchen Slip Only</button>
+      </div>
+    </div>
+
+    <div class="billing-grid">
+      <div>
+        <div class="search-row">
+          <input type="search" id="menuSearch" placeholder="Search item… (e.g. Kunafa, Mojito)" aria-label="Search menu items" />
+        </div>
+        <div class="chips" id="catChips"></div>
+        <div id="menuList"></div>
+      </div>
+
+      <aside class="bill-panel" id="billPanel" aria-label="Current bill">
+        <div class="bill-head">
+          <h2>Current Bill</h2>
+          <span class="token-pill" id="tokenPill">Token 1</span>
+        </div>
+        <div class="bill-body">
+          <div class="edit-banner" id="editBanner">
+            <span id="editBannerText">Editing a saved bill.</span>
+            <button id="cancelEdit" type="button">Cancel</button>
+          </div>
+          <div class="field">
+            <label for="customerName">Customer name</label>
+            <input type="text" id="customerName" placeholder="Customer name (optional)" autocomplete="off" />
+          </div>
+          <div class="cart-lines" id="cartLines"></div>
+          <div class="totals">
+            <div class="t-row"><span>Subtotal</span><b id="subTotal">₹0</b></div>
+            <div class="t-row">
+              <span>Discount</span>
+              <div class="discount-row">
+                <div class="seg" id="discountType" role="group" aria-label="Discount type">
+                  <button type="button" data-dt="amount" class="active">₹</button>
+                  <button type="button" data-dt="percent">%</button>
+                </div>
+                <input type="number" id="discountValue" min="0" step="any" inputmode="decimal" placeholder="0" aria-label="Discount value" />
+              </div>
+            </div>
+            <div class="t-row" id="discountRow" style="display:none"><span>Discount amount</span><b id="discountAmt">− ₹0</b></div>
+            <div class="t-row grand"><span>Total</span><span id="grandTotal">₹0</span></div>
+          </div>
+          <div class="field" style="margin-top:16px">
+            <label>Payment mode</label>
+            <div class="seg pay-seg" id="paySeg" role="group" aria-label="Payment mode">
+              <button type="button" data-pay="Cash" class="active">Cash</button>
+              <button type="button" data-pay="UPI">UPI</button>
+              <button type="button" data-pay="Card">Card</button>
+            </div>
+          </div>
+          <div class="btn-stack">
+            <button class="btn btn-gold" id="savePrintBoth" type="button">Save &amp; Print Both Slips</button>
+            <div class="btn-row" style="margin-top:0">
+              <button class="btn btn-primary" id="saveOnly" type="button">Save Bill</button>
+              <button class="btn btn-outline" id="savePrintKitchen" type="button">Kitchen Slip</button>
+            </div>
+            <button class="btn btn-outline" id="clearCart" type="button">Clear Bill</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ BILLS ============ -->
+  <section class="view" id="view-bills">
+    <h2 class="section-title">Saved Bills</h2>
+    <p class="section-sub">Open any old bill to edit it, or reprint the customer bill and kitchen token.</p>
+    <div class="toolbar">
+      <div class="field">
+        <label for="billDateFilter">Date</label>
+        <input type="date" id="billDateFilter" />
+      </div>
+      <div class="field">
+        <label for="billSearch">Search name or token</label>
+        <input type="search" id="billSearch" placeholder="e.g. Arun or 12" />
+      </div>
+      <button class="btn btn-outline btn-sm" id="billShowAll" type="button">Show All Dates</button>
+    </div>
+    <div class="stat-grid" id="billsSummary"></div>
+    <div id="billsList"></div>
+  </section>
+
+  <!-- ============ ACCOUNTS ============ -->
+  <section class="view" id="view-accounts">
+    <h2 class="section-title">Income &amp; Expenses</h2>
+    <p class="section-sub">Bill sales are counted automatically. Add salary, rent and other expenses here.</p>
+    <div class="stat-grid" id="accountsSummary"></div>
+    <div class="grid2">
+      <div class="card">
+        <h3 style="font-size:23px;color:var(--maroon);margin-bottom:14px">Add Entry</h3>
+        <div class="form-grid">
+          <div class="field full">
+            <label>Type</label>
+            <div class="seg" id="txnType" role="group" aria-label="Entry type">
+              <button type="button" data-tt="expense" class="active" style="flex:1">Expense</button>
+              <button type="button" data-tt="income" style="flex:1">Income</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="txnCategory">Category</label>
+            <select id="txnCategory"></select>
+          </div>
+          <div class="field" id="txnCustomWrap" style="display:none">
+            <label for="txnCustom">Custom category</label>
+            <input type="text" id="txnCustom" placeholder="e.g. Gas cylinder" />
+          </div>
+          <div class="field">
+            <label for="txnAmount">Amount (₹)</label>
+            <input type="number" id="txnAmount" min="0" step="any" inputmode="decimal" placeholder="0" />
+          </div>
+          <div class="field">
+            <label for="txnDate">Date</label>
+            <input type="date" id="txnDate" />
+          </div>
+          <div class="field full">
+            <label for="txnNote">Note (optional)</label>
+            <input type="text" id="txnNote" placeholder="e.g. June rent, Ramesh salary" />
+          </div>
+        </div>
+        <button class="btn btn-primary" id="addTxn" type="button" style="margin-top:16px">Add Entry</button>
+      </div>
+      <div class="card">
+        <h3 style="font-size:23px;color:var(--maroon);margin-bottom:6px">Recent Entries</h3>
+        <div id="txnList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STAFF ============ -->
+  <section class="view" id="view-staff">
+    <h2 class="section-title">Staff Attendance</h2>
+    <p class="section-sub">Mark who is present each day. Monthly counts update automatically.</p>
+    <div class="toolbar">
+      <div class="field">
+        <label for="attDate">Date</label>
+        <input type="date" id="attDate" />
+      </div>
+      <div class="field">
+        <label for="newStaffName">New staff name</label>
+        <input type="text" id="newStaffName" placeholder="Staff name" />
+      </div>
+      <button class="btn btn-primary btn-sm" id="addStaff" type="button">Add Staff</button>
+    </div>
+    <div class="card" style="margin-bottom:14px">
+      <h3 style="font-size:23px;color:var(--maroon)" id="attTitle">Attendance</h3>
+      <div id="attList"></div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:23px;color:var(--maroon);margin-bottom:6px">This Month</h3>
+      <div id="attSummary"></div>
+    </div>
+  </section>
+
+  <!-- ============ REPORTS ============ -->
+  <section class="view" id="view-reports">
+    <h2 class="section-title">Reports</h2>
+    <p class="section-sub">Daily and monthly sales, expenses and profit from this device.</p>
+    <div class="toolbar">
+      <div class="field" style="flex:0 1 auto">
+        <label>Period</label>
+        <div class="seg" id="reportMode" role="group" aria-label="Report period">
+          <button type="button" data-rm="daily" class="active">Daily</button>
+          <button type="button" data-rm="monthly">Monthly</button>
+        </div>
+      </div>
+      <div class="field" id="reportDateWrap">
+        <label for="reportDate">Date</label>
+        <input type="date" id="reportDate" />
+      </div>
+      <div class="field" id="reportMonthWrap" style="display:none">
+        <label for="reportMonth">Month</label>
+        <input type="month" id="reportMonth" />
+      </div>
+    </div>
+    <div class="stat-grid" id="reportStats"></div>
+    <div class="grid2">
+      <div class="card">
+        <h3 style="font-size:23px;color:var(--maroon);margin-bottom:8px">Payment Split</h3>
+        <div id="paySplit"></div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:23px;color:var(--maroon);margin-bottom:8px">Top Selling Items</h3>
+        <div id="topItems"></div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:23px;color:var(--maroon);margin-bottom:8px">Expenses by Category</h3>
+        <div id="expByCat"></div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:23px;color:var(--maroon);margin-bottom:8px">Day-wise Sales</h3>
+        <div id="dayWise"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SETTINGS ============ -->
+  <section class="view" id="view-settings">
+    <h2 class="section-title">Settings</h2>
+    <p class="section-sub">How this billing app stores data, and how to keep it safe.</p>
+    <div class="note-box" style="margin-bottom:14px">
+      <b>Important:</b> all bills, accounts and attendance are saved <b>on this phone / tablet only</b>
+      (in this browser). They do not sync to other phones. Please use <b>one counter device</b> for billing,
+      and take a backup from here regularly. Clearing the browser data will erase the records.
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3 style="font-size:23px;color:var(--maroon)">Use it like an app</h3>
+        <ol class="steps">
+          <li>Open this billing link in Chrome (Android) or Safari (iPhone).</li>
+          <li>Tap the browser menu (⋮ or Share).</li>
+          <li>Tap <b>Add to Home screen</b>.</li>
+          <li>Now open <b>Paris Billing</b> from the home screen, like an app.</li>
+        </ol>
+        <h3 style="font-size:23px;color:var(--maroon);margin-top:20px">Printing</h3>
+        <ol class="steps">
+          <li>Connect the bill printer to this phone/tablet (Bluetooth or Wi-Fi).</li>
+          <li>Tap <b>Save &amp; Print Both Slips</b> — customer bill first, then kitchen token, same token number.</li>
+          <li>Choose the printer in the print screen and confirm.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3 style="font-size:23px;color:var(--maroon);margin-bottom:12px">Backup &amp; Data</h3>
+        <div class="btn-stack" style="margin-top:0">
+          <button class="btn btn-gold" id="exportJson" type="button">Download Backup (JSON)</button>
+          <button class="btn btn-outline" id="exportCsv" type="button">Download Bills (CSV / Excel)</button>
+          <label class="btn btn-outline" for="importFile" style="cursor:pointer">Restore Backup</label>
+          <input type="file" id="importFile" accept="application/json,.json" style="display:none" />
+          <button class="btn btn-danger" id="clearData" type="button">Erase All Data on This Device</button>
+        </div>
+        <p style="color:var(--muted);font-size:13.5px;line-height:1.6;margin:14px 0 0" id="dataInfo"></p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    The Paris Desserts &middot; Billing<br />
+    Prices as per shop menu. Thank you!
+  </footer>
+</main>
+
+<button class="cart-bar" id="cartBar" type="button">
+  <span id="cartBarText">0 items</span>
+  <span>View Bill &nbsp;<b id="cartBarTotal">₹0</b></span>
+</button>
+
+<div class="toast" id="toast" role="status"></div>
+<div id="printArea" aria-hidden="true"></div>
+<script>
+(function(){
+"use strict";
+
+/* ================= menu ================= */
+var MENU = [
+  {cat:"Chocolate Bowl Series", items:[
+    ["Signature Dark Chocolate Bowl",249],["Premium White Chocolate Bowl",249],
+    ["Lotus Biscoff Premium Bowl",249],["Strawberry Chocolate Bowl",249],
+    ["Ultimate Kit-Kat Brownie Bowl",269],["Rice Milk Chocolate Bowl",269],
+    ["Triple Chocolate Feast Bowl",269],["Oreo Crunch Chocolate Bowl",269],
+    ["Kit-Kat Craze Chocolate Bowl",269],["Dark Fantasy Chocolate Bowl",269],
+    ["Little Heart Chocolate Bowl",269],["Sarangaati",299],
+    ["Brownie Tub",349],["Overload Waffle",349],["Waffles Overload",299]
+  ]},
+  {cat:"Signature Bowls", items:[
+    ["Dubai Loaded Kunafa Bowl",299],["Parisian Espresso Tiramisu Bowl",299],
+    ["The Royal Tres Leches Bowl",299]
+  ]},
+  {cat:"Specialities", items:[
+    ["Premium Hot Chocolate",269],["Professional Pavlova Pot",149],
+    ["Dubai Paalkova Cream Bowl",299],["Belgian Waffle Sticks",150],
+    ["Triple Chocolate Fudge Brownie",149],["Sizzling Brownie Combo",299],
+    ["Caramel Delight",349]
+  ]},
+  {cat:"Signature Desserts", items:[
+    ["Arabian Cheese Kunafa",299],["Cloud Cakes",199]
+  ]},
+  {cat:"Snacks", items:[
+    ["French Fries",99],["Chicken Popcorn",119],["Fried Chicken",199],
+    ["Chicken Loaded Fries",249],["Chicken Strips Loaded Fries",249]
+  ]},
+  {cat:"Mojitos", items:[
+    ["Mint Mojito",99],["Blue Curacao Mojito",99],
+    ["Lime & Mint Mojito",99],["Watermelon Mojito",99]
+  ]},
+  {cat:"Gift", items:[
+    ["Grand Paris Sampler",1200],["Luxury Gift Box",750]
+  ]}
+];
+var PRICE = {};
+MENU.forEach(function(g){ g.items.forEach(function(it){ PRICE[it[0]] = it[1]; }); });
+
+var EXPENSE_CATS = ["Staff Salary","Rent","Ingredients / Raw Material","Packaging","Electricity","Gas","Transport","Marketing / Ads","Maintenance","Other (Custom)"];
+var INCOME_CATS  = ["Other Income","Advance / Booking","Catering Order","Other (Custom)"];
+
+/* ================= storage ================= */
+var K = { bills:"pd_bills_v1", txns:"pd_txns_v1", staff:"pd_staff_v1", att:"pd_att_v1", token:"pd_token_v1" };
+function load(key, fallback){
+  try{ var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+  catch(e){ return fallback; }
+}
+function save(key, val){
+  try{ localStorage.setItem(key, JSON.stringify(val)); }
+  catch(e){ toast("Storage full — download a backup from Settings."); }
+}
+var bills = load(K.bills, []);
+var txns  = load(K.txns, []);
+var staff = load(K.staff, []);
+var att   = load(K.att, {});
+if(!Array.isArray(bills)) bills = [];
+if(!Array.isArray(txns)) txns = [];
+if(!Array.isArray(staff)) staff = [];
+if(!att || typeof att !== "object") att = {};
+
+/* ================= helpers ================= */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function inr(n){
+  n = Math.round((Number(n) || 0) * 100) / 100;
+  var neg = n < 0; n = Math.abs(n);
+  var s = n.toLocaleString("en-IN", {maximumFractionDigits: (n % 1 ? 2 : 0), minimumFractionDigits:0});
+  return (neg ? "− ₹" : "₹") + s;
+}
+function pad(n){ return (n < 10 ? "0" : "") + n; }
+function dateKey(d){ return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
+function todayKey(){ return dateKey(new Date()); }
+function monthKeyOf(k){ return k.slice(0,7); }
+function fmtDate(k){
+  if(!k) return "";
+  var p = k.split("-"); var d = new Date(+p[0], +p[1]-1, +p[2]);
+  return d.toLocaleDateString("en-IN", {day:"numeric", month:"short", year:"numeric"});
+}
+function fmtTime(iso){
+  var d = new Date(iso);
+  return d.toLocaleTimeString("en-IN", {hour:"numeric", minute:"2-digit"});
+}
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+var toastTimer = null;
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2800);
+}
+
+/* ================= token ================= */
+function nextToken(){
+  var today = todayKey();
+  var stored = load(K.token, null);
+  var next = 1;
+  if(stored && stored.date === today && stored.next > 1) next = stored.next;
+  bills.forEach(function(b){ if(b.dateKey === today && b.token >= next) next = b.token + 1; });
+  return next;
+}
+function claimToken(){
+  var t = nextToken();
+  save(K.token, {date: todayKey(), next: t + 1});
+  return t;
+}
+
+/* ================= cart state ================= */
+var cart = {};            // name -> qty
+var payment = "Cash";
+var discountType = "amount";
+var editingId = null;
+var lastBill = null;
+var activeCat = "All";
+
+function cartItems(){
+  return Object.keys(cart).filter(function(n){ return cart[n] > 0; })
+    .map(function(n){ return {name:n, price:PRICE[n] || 0, qty:cart[n]}; });
+}
+function cartTotals(){
+  var items = cartItems();
+  var sub = items.reduce(function(s,i){ return s + i.price * i.qty; }, 0);
+  var dv = parseFloat($("discountValue").value) || 0;
+  var disc = discountType === "percent" ? sub * Math.min(dv,100) / 100 : Math.min(dv, sub);
+  disc = Math.round(disc * 100) / 100;
+  return {items:items, subtotal:sub, discount:disc, total:Math.max(0, sub - disc),
+          count:items.reduce(function(s,i){ return s + i.qty; }, 0)};
+}
+
+/* ================= menu render ================= */
+function renderChips(){
+  var cats = ["All"].concat(MENU.map(function(g){ return g.cat; }));
+  $("catChips").innerHTML = cats.map(function(c){
+    return '<button type="button" class="chip' + (c === activeCat ? " active" : "") +
+      '" data-cat="' + esc(c) + '">' + esc(c) + "</button>";
+  }).join("");
+}
+function renderMenu(){
+  var q = $("menuSearch").value.trim().toLowerCase();
+  var html = "";
+  MENU.forEach(function(g){
+    if(activeCat !== "All" && g.cat !== activeCat) return;
+    var items = g.items.filter(function(it){ return !q || it[0].toLowerCase().indexOf(q) !== -1; });
+    if(!items.length) return;
+    html += '<div class="cat-title"><h3>' + esc(g.cat) + "</h3></div><div class=\"menu-grid\">";
+    items.forEach(function(it){
+      var qty = cart[it[0]] || 0;
+      html += '<button type="button" class="item' + (qty ? " in-cart" : "") + '" data-add="' + esc(it[0]) + '">' +
+        (qty ? '<span class="qty-badge">' + qty + "</span>" : "") +
+        '<span class="name">' + esc(it[0]) + '</span>' +
+        '<span class="row"><span class="price">' + inr(it[1]) + '</span><span class="add">+</span></span></button>';
+    });
+    html += "</div>";
+  });
+  $("menuList").innerHTML = html || '<div class="no-results">No item matches your search.</div>';
+}
+
+/* ================= cart render ================= */
+function renderCart(){
+  var t = cartTotals();
+  var box = $("cartLines");
+  if(!t.items.length){
+    box.innerHTML = '<div class="cart-empty">Tap any item to add it to the bill.</div>';
+  } else {
+    box.innerHTML = t.items.map(function(i){
+      return '<div class="line"><div class="l-name"><b>' + esc(i.name) + "</b><span>" + inr(i.price) + " each</span></div>" +
+        '<div class="stepper"><button type="button" data-dec="' + esc(i.name) + '" aria-label="Reduce quantity">−</button>' +
+        '<span class="q">' + i.qty + '</span>' +
+        '<button type="button" data-inc="' + esc(i.name) + '" aria-label="Increase quantity">+</button></div>' +
+        '<div class="l-amt">' + inr(i.price * i.qty) + "</div></div>";
+    }).join("");
+  }
+  $("subTotal").textContent = inr(t.subtotal);
+  $("discountRow").style.display = t.discount > 0 ? "flex" : "none";
+  $("discountAmt").textContent = "− " + inr(t.discount);
+  $("grandTotal").textContent = inr(t.total);
+  var bar = $("cartBar");
+  if(t.count > 0 && $("view-billing").classList.contains("active")){
+    bar.classList.add("show");
+    $("cartBarText").textContent = t.count + (t.count === 1 ? " item" : " items");
+    $("cartBarTotal").textContent = inr(t.total);
+  } else { bar.classList.remove("show"); }
+  updateHeader();
+}
+function updateHeader(){
+  var today = todayKey();
+  var todays = bills.filter(function(b){ return b.dateKey === today; });
+  var sales = todays.reduce(function(s,b){ return s + b.total; }, 0);
+  $("hsSales").textContent = inr(sales);
+  $("hsBills").textContent = todays.length;
+  var editing = editingId ? bills.filter(function(b){ return b.id === editingId; })[0] : null;
+  var tok = editing ? editing.token : nextToken();
+  $("hsToken").textContent = nextToken();
+  $("tokenPill").textContent = "Token " + tok + (editing ? " (editing)" : "");
+}
+function refreshBilling(){ renderChips(); renderMenu(); renderCart(); }
+
+function clearCart(keepSuccess){
+  cart = {}; editingId = null;
+  $("customerName").value = ""; $("discountValue").value = "";
+  setDiscountType("amount"); setPayment("Cash");
+  $("editBanner").classList.remove("show");
+  if(!keepSuccess) $("successBox").classList.remove("show");
+  refreshBilling();
+}
+function setPayment(p){
+  payment = p;
+  Array.prototype.forEach.call($("paySeg").children, function(b){
+    b.classList.toggle("active", b.getAttribute("data-pay") === p);
+  });
+}
+function setDiscountType(dt){
+  discountType = dt;
+  Array.prototype.forEach.call($("discountType").children, function(b){
+    b.classList.toggle("active", b.getAttribute("data-dt") === dt);
+  });
+}
+
+/* ================= save bill ================= */
+function saveBill(){
+  var t = cartTotals();
+  if(!t.items.length){ toast("Add at least one item first."); return null; }
+  var name = $("customerName").value.trim();
+  var dv = parseFloat($("discountValue").value) || 0;
+  var bill;
+  if(editingId){
+    bill = bills.filter(function(b){ return b.id === editingId; })[0];
+    if(!bill){ editingId = null; return saveBill(); }
+    bill.customer = name; bill.items = t.items; bill.subtotal = t.subtotal;
+    bill.discount = t.discount; bill.discountType = discountType; bill.discountValue = dv;
+    bill.total = t.total; bill.payment = payment; bill.editedAt = new Date().toISOString();
+  } else {
+    var now = new Date();
+    bill = {
+      id: uid(), token: claimToken(), dateKey: dateKey(now), createdAt: now.toISOString(),
+      customer: name, items: t.items, subtotal: t.subtotal, discount: t.discount,
+      discountType: discountType, discountValue: dv, total: t.total, payment: payment
+    };
+    bills.push(bill);
+  }
+  save(K.bills, bills);
+  lastBill = bill;
+  return bill;
+}
+function afterSave(bill, printMode){
+  var wasEdit = !!bill.editedAt && editingId === bill.id;
+  $("successTitle").textContent = (wasEdit ? "Bill updated" : "Bill saved") + " — Token " + bill.token;
+  $("successText").textContent = inr(bill.total) + " · " + bill.payment +
+    (bill.customer ? " · " + bill.customer : "") + ". Next token is " + nextToken() + ".";
+  $("successBox").classList.add("show");
+  clearCart(true);
+  renderBills(); renderAccounts(); renderReport();
+  if(printMode) printBill(bill, printMode);
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+/* ================= print slips ================= */
+function slipHTML(bill, kind){
+  var rows = bill.items.map(function(i){
+    if(kind === "kitchen"){
+      return "<tr><td class=\"qty\">" + i.qty + " ×</td><td>" + esc(i.name) + "</td></tr>";
+    }
+    return "<tr><td>" + esc(i.name) + "<br>" + i.qty + " × " + inr(i.price) + "</td>" +
+      '<td class="r">' + inr(i.price * i.qty) + "</td></tr>";
+  }).join("");
+  var head = '<div class="c"><div class="shop">THE PARIS DESSERTS</div>' +
+    '<div class="sub">' + (kind === "kitchen" ? "Kitchen Copy" : "Customer Bill") + "</div></div>" +
+    '<div class="token">TOKEN ' + bill.token + "</div>" +
+    "<div>Date: " + fmtDate(bill.dateKey) + " &nbsp; " + fmtTime(bill.createdAt) + "</div>" +
+    (bill.customer ? "<div>Customer: <b>" + esc(bill.customer) + "</b></div>" : "");
+  if(kind === "kitchen"){
+    return '<div class="slip">' + head +
+      '<div class="kind">KITCHEN TOKEN</div><hr><table>' + rows + "</table><hr>" +
+      '<div class="foot">Please prepare the above items.<br>Token ' + bill.token + "</div></div>";
+  }
+  return '<div class="slip">' + head + "<hr><table>" + rows + "</table><hr><table>" +
+    "<tr><td>Subtotal</td><td class=\"r\">" + inr(bill.subtotal) + "</td></tr>" +
+    (bill.discount > 0 ? "<tr><td>Discount</td><td class=\"r\">− " + inr(bill.discount) + "</td></tr>" : "") +
+    '<tr class="grand"><td>TOTAL</td><td class="r">' + inr(bill.total) + "</td></tr>" +
+    "<tr><td>Payment</td><td class=\"r\">" + esc(bill.payment) + "</td></tr></table>" +
+    '<div class="foot">Thank you! Please visit again.<br>The Paris Desserts</div></div>';
+}
+function printBill(bill, mode){
+  var html = "";
+  if(mode === "both") html = slipHTML(bill, "customer") + slipHTML(bill, "kitchen");
+  else if(mode === "kitchen") html = slipHTML(bill, "kitchen");
+  else html = slipHTML(bill, "customer");
+  $("printArea").innerHTML = html;
+  setTimeout(function(){
+    try{ window.print(); }
+    catch(e){ toast("Use the browser menu → Print to print the slip."); }
+  }, 60);
+}
+
+/* ================= bills list ================= */
+function renderBills(){
+  var dateF = $("billDateFilter").value;
+  var q = $("billSearch").value.trim().toLowerCase();
+  var list = bills.slice().sort(function(a,b){ return b.createdAt < a.createdAt ? -1 : 1; })
+    .filter(function(b){
+      if(dateF && b.dateKey !== dateF) return false;
+      if(q && (b.customer || "").toLowerCase().indexOf(q) === -1 && String(b.token) !== q) return false;
+      return true;
+    });
+  var total = list.reduce(function(s,b){ return s + b.total; }, 0);
+  $("billsSummary").innerHTML =
+    '<div class="stat hero"><span>' + (dateF ? fmtDate(dateF) : "All dates") + ' sales</span><b>' + inr(total) + "</b><small>" + list.length + " bill" + (list.length === 1 ? "" : "s") + "</small></div>" +
+    ["Cash","UPI","Card"].map(function(p){
+      var v = list.filter(function(b){ return b.payment === p; }).reduce(function(s,b){ return s + b.total; }, 0);
+      return '<div class="stat"><span>' + p + "</span><b>" + inr(v) + "</b></div>";
+    }).join("");
+  if(!list.length){
+    $("billsList").innerHTML = '<div class="card empty">No bills found for this selection.</div>';
+    return;
+  }
+  $("billsList").innerHTML = list.map(function(b){
+    var items = b.items.map(function(i){ return i.qty + " × " + esc(i.name); }).join(" &middot; ");
+    return '<div class="bill-card"><div class="top"><div>' +
+      '<span class="tok">Token ' + b.token + '</span><span class="pay-tag">' + esc(b.payment) + "</span>" +
+      '<div class="meta">' + fmtDate(b.dateKey) + " · " + fmtTime(b.createdAt) +
+      (b.customer ? " · " + esc(b.customer) : "") +
+      (b.discount > 0 ? " · Discount " + inr(b.discount) : "") + "</div></div>" +
+      '<div class="amt">' + inr(b.total) + "</div></div>" +
+      '<p class="items">' + items + "</p>" +
+      '<div class="card-actions">' +
+      '<button type="button" class="btn btn-outline btn-sm" data-edit="' + b.id + '">Edit</button>' +
+      '<button type="button" class="btn btn-outline btn-sm" data-print-both="' + b.id + '">Print Both</button>' +
+      '<button type="button" class="btn btn-outline btn-sm" data-print-kitchen="' + b.id + '">Kitchen Slip</button>' +
+      '<button type="button" class="btn btn-danger btn-sm" data-delete-bill="' + b.id + '">Delete</button>' +
+      "</div></div>";
+  }).join("");
+}
+function findBill(id){ return bills.filter(function(b){ return b.id === id; })[0]; }
+function editBill(id){
+  var b = findBill(id); if(!b) return;
+  cart = {};
+  b.items.forEach(function(i){ cart[i.name] = i.qty; if(!(i.name in PRICE)) PRICE[i.name] = i.price; });
+  editingId = b.id;
+  $("customerName").value = b.customer || "";
+  $("discountValue").value = b.discountValue || "";
+  setDiscountType(b.discountType || "amount");
+  setPayment(b.payment || "Cash");
+  $("editBannerText").textContent = "Editing Token " + b.token + " (" + fmtDate(b.dateKey) + "). Save to update this bill.";
+  $("editBanner").classList.add("show");
+  $("successBox").classList.remove("show");
+  switchView("billing");
+  refreshBilling();
+  $("billPanel").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+/* ================= accounts ================= */
+var txnType = "expense";
+function renderTxnCats(){
+  var cats = txnType === "expense" ? EXPENSE_CATS : INCOME_CATS;
+  $("txnCategory").innerHTML = cats.map(function(c){
+    return '<option value="' + esc(c) + '">' + esc(c) + "</option>";
+  }).join("");
+  toggleCustomCat();
+}
+function toggleCustomCat(){
+  $("txnCustomWrap").style.display = $("txnCategory").value === "Other (Custom)" ? "block" : "none";
+}
+function periodSums(prefix){
+  var sales = bills.filter(function(b){ return b.dateKey.indexOf(prefix) === 0; })
+    .reduce(function(s,b){ return s + b.total; }, 0);
+  var inc = 0, exp = 0;
+  txns.forEach(function(t){
+    if(t.dateKey.indexOf(prefix) !== 0) return;
+    if(t.type === "income") inc += t.amount; else exp += t.amount;
+  });
+  return {sales:sales, income:inc, expense:exp, net:sales + inc - exp};
+}
+function renderAccounts(){
+  var d = periodSums(todayKey());
+  var m = periodSums(monthKeyOf(todayKey()));
+  $("accountsSummary").innerHTML =
+    '<div class="stat hero"><span>Today net</span><b>' + inr(d.net) + "</b><small>Sales " + inr(d.sales) + " · Expenses " + inr(d.expense) + "</small></div>" +
+    '<div class="stat"><span>This month sales</span><b>' + inr(m.sales) + "</b></div>" +
+    '<div class="stat"><span>This month expenses</span><b>' + inr(m.expense) + "</b></div>" +
+    '<div class="stat"><span>This month net</span><b>' + inr(m.net) + "</b></div>";
+  var list = txns.slice().sort(function(a,b){
+    return (b.dateKey + b.createdAt) < (a.dateKey + a.createdAt) ? -1 : 1;
+  }).slice(0, 60);
+  $("txnList").innerHTML = list.length ? list.map(function(t){
+    return '<div class="txn"><div><b>' + esc(t.category) + "</b><small>" + fmtDate(t.dateKey) +
+      (t.note ? " · " + esc(t.note) : "") + "</small></div>" +
+      '<span class="' + (t.type === "income" ? "amt-in" : "amt-out") + '">' +
+      (t.type === "income" ? "+ " : "− ") + inr(t.amount) + "</span>" +
+      '<button type="button" class="icon-btn" data-delete-txn="' + t.id + '" aria-label="Delete entry">✕</button></div>';
+  }).join("") : '<div class="empty">No income or expense entries yet.</div>';
+}
+function addTxn(){
+  var amount = parseFloat($("txnAmount").value) || 0;
+  if(amount <= 0){ toast("Enter an amount."); return; }
+  var cat = $("txnCategory").value;
+  if(cat === "Other (Custom)"){
+    cat = $("txnCustom").value.trim();
+    if(!cat){ toast("Type the custom category name."); return; }
+  }
+  txns.push({
+    id: uid(), type: txnType, category: cat, amount: amount,
+    dateKey: $("txnDate").value || todayKey(), note: $("txnNote").value.trim(),
+    createdAt: new Date().toISOString()
+  });
+  save(K.txns, txns);
+  $("txnAmount").value = ""; $("txnNote").value = ""; $("txnCustom").value = "";
+  renderAccounts(); renderReport();
+  toast((txnType === "income" ? "Income" : "Expense") + " added: " + inr(amount));
+}
+
+/* ================= staff & attendance ================= */
+function renderStaff(){
+  var date = $("attDate").value || todayKey();
+  $("attTitle").textContent = "Attendance — " + fmtDate(date);
+  var day = att[date] || {};
+  $("attList").innerHTML = staff.length ? staff.map(function(s){
+    var st = day[s.id] || "";
+    function btn(val, label){
+      return '<button type="button" data-att="' + s.id + ":" + val + '"' +
+        (st === val ? ' class="active"' : "") + ">" + label + "</button>";
+    }
+    return '<div class="att-row"><div class="who">' + esc(s.name) +
+      "<small>" + (st ? st : "Not marked") + "</small></div>" +
+      '<div class="seg att-seg">' + btn("Present","Present") + btn("Half Day","Half") + btn("Absent","Absent") + "</div>" +
+      '<button type="button" class="icon-btn" data-remove-staff="' + s.id + '" aria-label="Remove staff">✕</button></div>';
+  }).join("") : '<div class="empty">Add your staff names above to start attendance.</div>';
+
+  var mk = monthKeyOf(date);
+  var monthName = new Date(+mk.slice(0,4), +mk.slice(5,7)-1, 1)
+    .toLocaleDateString("en-IN", {month:"long", year:"numeric"});
+  $("attSummary").innerHTML = staff.length ?
+    '<p style="color:var(--muted);margin:0 0 6px;font-size:13.5px">' + monthName + "</p>" +
+    staff.map(function(s){
+      var p = 0, h = 0, a = 0;
+      Object.keys(att).forEach(function(k){
+        if(k.indexOf(mk) !== 0) return;
+        var v = att[k][s.id];
+        if(v === "Present") p++; else if(v === "Half Day") h++; else if(v === "Absent") a++;
+      });
+      return '<div class="txn"><div><b>' + esc(s.name) + "</b><small>Present " + p +
+        " · Half day " + h + " · Absent " + a + "</small></div>" +
+        '<span style="font-weight:800;color:var(--maroon)">' + (p + h * 0.5) + " days</span></div>";
+    }).join("")
+    : '<div class="empty">No staff added yet.</div>';
+}
+
+/* ================= reports ================= */
+var reportMode = "daily";
+function barRow(label, value, max, display){
+  var pct = max > 0 ? Math.max(2, Math.round(value / max * 100)) : 0;
+  return '<div class="bar-row"><span>' + esc(label) + '</span><div class="bar-track">' +
+    '<div class="bar-fill" style="width:' + pct + '%"></div></div><b>' + esc(display) + "</b></div>";
+}
+function renderReport(){
+  var prefix, label;
+  if(reportMode === "daily"){
+    prefix = $("reportDate").value || todayKey();
+    label = fmtDate(prefix);
+  } else {
+    prefix = $("reportMonth").value || monthKeyOf(todayKey());
+    label = new Date(+prefix.slice(0,4), +prefix.slice(5,7)-1, 1)
+      .toLocaleDateString("en-IN", {month:"long", year:"numeric"});
+  }
+  var sel = bills.filter(function(b){ return b.dateKey.indexOf(prefix) === 0; });
+  var sums = periodSums(prefix);
+  var itemsSold = sel.reduce(function(s,b){
+    return s + b.items.reduce(function(x,i){ return x + i.qty; }, 0);
+  }, 0);
+  var avg = sel.length ? sums.sales / sel.length : 0;
+  $("reportStats").innerHTML =
+    '<div class="stat hero"><span>' + esc(label) + ' sales</span><b>' + inr(sums.sales) + "</b><small>" +
+      sel.length + (sel.length === 1 ? " bill · " : " bills · ") + itemsSold + " items</small></div>" +
+    '<div class="stat"><span>Other income</span><b>' + inr(sums.income) + "</b></div>" +
+    '<div class="stat"><span>Expenses</span><b>' + inr(sums.expense) + "</b></div>" +
+    '<div class="stat"><span>Net</span><b>' + inr(sums.net) + "</b><small>Avg bill " + inr(avg) + "</small></div>";
+
+  var payMax = 0; var payVals = {};
+  ["Cash","UPI","Card"].forEach(function(p){
+    payVals[p] = sel.filter(function(b){ return b.payment === p; })
+      .reduce(function(s,b){ return s + b.total; }, 0);
+    payMax = Math.max(payMax, payVals[p]);
+  });
+  $("paySplit").innerHTML = sums.sales ?
+    ["Cash","UPI","Card"].map(function(p){ return barRow(p, payVals[p], payMax, inr(payVals[p])); }).join("")
+    : '<div class="empty">No sales in this period.</div>';
+
+  var itemQty = {};
+  sel.forEach(function(b){ b.items.forEach(function(i){
+    itemQty[i.name] = (itemQty[i.name] || 0) + i.qty;
+  }); });
+  var top = Object.keys(itemQty).sort(function(a,b){ return itemQty[b] - itemQty[a]; }).slice(0, 8);
+  var topMax = top.length ? itemQty[top[0]] : 0;
+  $("topItems").innerHTML = top.length ?
+    top.map(function(n){ return barRow(n, itemQty[n], topMax, itemQty[n] + " sold"); }).join("")
+    : '<div class="empty">No items sold in this period.</div>';
+
+  var expCat = {};
+  txns.forEach(function(t){
+    if(t.type === "expense" && t.dateKey.indexOf(prefix) === 0)
+      expCat[t.category] = (expCat[t.category] || 0) + t.amount;
+  });
+  var expKeys = Object.keys(expCat).sort(function(a,b){ return expCat[b] - expCat[a]; });
+  var expMax = expKeys.length ? expCat[expKeys[0]] : 0;
+  $("expByCat").innerHTML = expKeys.length ?
+    expKeys.map(function(c){ return barRow(c, expCat[c], expMax, inr(expCat[c])); }).join("")
+    : '<div class="empty">No expenses in this period.</div>';
+
+  if(reportMode === "monthly"){
+    var days = {};
+    sel.forEach(function(b){ days[b.dateKey] = (days[b.dateKey] || 0) + b.total; });
+    var dayKeys = Object.keys(days).sort();
+    var dayMax = dayKeys.reduce(function(m,k){ return Math.max(m, days[k]); }, 0);
+    $("dayWise").innerHTML = dayKeys.length ?
+      dayKeys.map(function(k){ return barRow(fmtDate(k), days[k], dayMax, inr(days[k])); }).join("")
+      : '<div class="empty">No sales this month.</div>';
+  } else {
+    $("dayWise").innerHTML = sel.length ?
+      sel.slice().sort(function(a,b){ return a.token - b.token; }).map(function(b){
+        return '<div class="txn"><div><b>Token ' + b.token + "</b><small>" + fmtTime(b.createdAt) +
+          (b.customer ? " · " + esc(b.customer) : "") + " · " + esc(b.payment) + "</small></div>" +
+          '<span style="font-weight:800;color:var(--maroon)">' + inr(b.total) + "</span></div>";
+      }).join("")
+      : '<div class="empty">No bills on this date.</div>';
+  }
+}
+
+/* ================= settings / backup ================= */
+function renderSettings(){
+  $("dataInfo").textContent = "On this device: " + bills.length + " bills, " + txns.length +
+    " account entries, " + staff.length + " staff. Download a backup before changing phones.";
+}
+function download(name, content, type){
+  var blob = new Blob([content], {type: type});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+}
+function exportJson(){
+  download("paris-desserts-backup-" + todayKey() + ".json", JSON.stringify({
+    app:"paris-desserts-billing", version:1, exportedAt:new Date().toISOString(),
+    bills:bills, txns:txns, staff:staff, att:att
+  }, null, 2), "application/json");
+  toast("Backup downloaded.");
+}
+function exportCsv(){
+  function cell(v){ return '"' + String(v == null ? "" : v).replace(/"/g,'""') + '"'; }
+  var rows = [["Date","Time","Token","Customer","Items","Subtotal","Discount","Total","Payment"].join(",")];
+  bills.slice().sort(function(a,b){ return a.createdAt < b.createdAt ? -1 : 1; }).forEach(function(b){
+    rows.push([b.dateKey, fmtTime(b.createdAt), b.token, cell(b.customer || ""),
+      cell(b.items.map(function(i){ return i.qty + " x " + i.name; }).join("; ")),
+      b.subtotal, b.discount, b.total, b.payment].join(","));
+  });
+  download("paris-desserts-bills-" + todayKey() + ".csv", rows.join("\n"), "text/csv");
+  toast("Bills CSV downloaded.");
+}
+function importJson(file){
+  var reader = new FileReader();
+  reader.onload = function(){
+    try{
+      var data = JSON.parse(reader.result);
+      if(!data || !Array.isArray(data.bills)) throw new Error("bad file");
+      bills = data.bills; txns = Array.isArray(data.txns) ? data.txns : [];
+      staff = Array.isArray(data.staff) ? data.staff : [];
+      att = (data.att && typeof data.att === "object") ? data.att : {};
+      save(K.bills, bills); save(K.txns, txns); save(K.staff, staff); save(K.att, att);
+      refreshAll();
+      toast("Backup restored: " + bills.length + " bills.");
+    }catch(e){ toast("That file is not a valid Paris Desserts backup."); }
+  };
+  reader.readAsText(file);
+}
+
+/* ================= navigation ================= */
+function switchView(name){
+  Array.prototype.forEach.call(document.querySelectorAll(".tab"), function(t){
+    t.classList.toggle("active", t.getAttribute("data-view") === name);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".view"), function(v){
+    v.classList.toggle("active", v.id === "view-" + name);
+  });
+  if(name === "bills") renderBills();
+  if(name === "accounts") renderAccounts();
+  if(name === "staff") renderStaff();
+  if(name === "reports") renderReport();
+  if(name === "settings") renderSettings();
+  renderCart();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+function refreshAll(){
+  refreshBilling(); renderBills(); renderAccounts(); renderStaff(); renderReport(); renderSettings();
+}
+
+/* ================= events ================= */
+$("tabBar").addEventListener("click", function(e){
+  var t = e.target.closest(".tab"); if(t) switchView(t.getAttribute("data-view"));
+});
+$("catChips").addEventListener("click", function(e){
+  var c = e.target.closest("[data-cat]"); if(!c) return;
+  activeCat = c.getAttribute("data-cat"); renderChips(); renderMenu();
+});
+$("menuList").addEventListener("click", function(e){
+  var b = e.target.closest("[data-add]"); if(!b) return;
+  var name = b.getAttribute("data-add");
+  cart[name] = (cart[name] || 0) + 1;
+  renderMenu(); renderCart();
+});
+$("menuSearch").addEventListener("input", renderMenu);
+$("cartLines").addEventListener("click", function(e){
+  var inc = e.target.closest("[data-inc]"), dec = e.target.closest("[data-dec]");
+  if(inc){ var n1 = inc.getAttribute("data-inc"); cart[n1] = (cart[n1] || 0) + 1; }
+  else if(dec){ var n2 = dec.getAttribute("data-dec"); cart[n2] = Math.max(0, (cart[n2] || 0) - 1); if(!cart[n2]) delete cart[n2]; }
+  else return;
+  renderMenu(); renderCart();
+});
+$("discountType").addEventListener("click", function(e){
+  var b = e.target.closest("[data-dt]"); if(!b) return;
+  setDiscountType(b.getAttribute("data-dt")); renderCart();
+});
+$("discountValue").addEventListener("input", renderCart);
+$("paySeg").addEventListener("click", function(e){
+  var b = e.target.closest("[data-pay]"); if(b) setPayment(b.getAttribute("data-pay"));
+});
+$("cartBar").addEventListener("click", function(){
+  $("billPanel").scrollIntoView({behavior:"smooth", block:"start"});
+});
+$("clearCart").addEventListener("click", function(){ clearCart(false); toast("Bill cleared."); });
+$("cancelEdit").addEventListener("click", function(){ clearCart(false); toast("Edit cancelled."); });
+$("saveOnly").addEventListener("click", function(){
+  var b = saveBill(); if(b) afterSave(b, null);
+});
+$("savePrintBoth").addEventListener("click", function(){
+  var b = saveBill(); if(b) afterSave(b, "both");
+});
+$("savePrintKitchen").addEventListener("click", function(){
+  var b = saveBill(); if(b) afterSave(b, "kitchen");
+});
+$("reprintBoth").addEventListener("click", function(){ if(lastBill) printBill(lastBill, "both"); });
+$("reprintKitchen").addEventListener("click", function(){ if(lastBill) printBill(lastBill, "kitchen"); });
+
+$("billDateFilter").addEventListener("change", renderBills);
+$("billSearch").addEventListener("input", renderBills);
+$("billShowAll").addEventListener("click", function(){ $("billDateFilter").value = ""; renderBills(); });
+$("billsList").addEventListener("click", function(e){
+  var ed = e.target.closest("[data-edit]");
+  var pb = e.target.closest("[data-print-both]");
+  var pk = e.target.closest("[data-print-kitchen]");
+  var del = e.target.closest("[data-delete-bill]");
+  if(ed) editBill(ed.getAttribute("data-edit"));
+  else if(pb){ var b1 = findBill(pb.getAttribute("data-print-both")); if(b1) printBill(b1, "both"); }
+  else if(pk){ var b2 = findBill(pk.getAttribute("data-print-kitchen")); if(b2) printBill(b2, "kitchen"); }
+  else if(del){
+    if(del.getAttribute("data-confirm") === "1"){
+      bills = bills.filter(function(b){ return b.id !== del.getAttribute("data-delete-bill"); });
+      save(K.bills, bills); renderBills(); updateHeader(); renderAccounts(); renderReport();
+      toast("Bill deleted.");
+    } else {
+      del.setAttribute("data-confirm", "1"); del.textContent = "Tap again to delete";
+      setTimeout(function(){ del.removeAttribute("data-confirm"); del.textContent = "Delete"; }, 3000);
+    }
+  }
+});
+
+$("txnType").addEventListener("click", function(e){
+  var b = e.target.closest("[data-tt]"); if(!b) return;
+  txnType = b.getAttribute("data-tt");
+  Array.prototype.forEach.call($("txnType").children, function(x){
+    x.classList.toggle("active", x === b);
+  });
+  renderTxnCats();
+});
+$("txnCategory").addEventListener("change", toggleCustomCat);
+$("addTxn").addEventListener("click", addTxn);
+$("txnList").addEventListener("click", function(e){
+  var del = e.target.closest("[data-delete-txn]"); if(!del) return;
+  txns = txns.filter(function(t){ return t.id !== del.getAttribute("data-delete-txn"); });
+  save(K.txns, txns); renderAccounts(); renderReport(); toast("Entry deleted.");
+});
+
+$("addStaff").addEventListener("click", function(){
+  var name = $("newStaffName").value.trim();
+  if(!name){ toast("Type the staff name."); return; }
+  staff.push({id: uid(), name: name});
+  save(K.staff, staff); $("newStaffName").value = ""; renderStaff();
+  toast(name + " added.");
+});
+$("newStaffName").addEventListener("keydown", function(e){ if(e.key === "Enter") $("addStaff").click(); });
+$("attDate").addEventListener("change", renderStaff);
+$("attList").addEventListener("click", function(e){
+  var a = e.target.closest("[data-att]");
+  var rm = e.target.closest("[data-remove-staff]");
+  if(a){
+    var parts = a.getAttribute("data-att").split(":");
+    var date = $("attDate").value || todayKey();
+    if(!att[date]) att[date] = {};
+    if(att[date][parts[0]] === parts[1]) delete att[date][parts[0]];
+    else att[date][parts[0]] = parts[1];
+    save(K.att, att); renderStaff();
+  } else if(rm){
+    if(rm.getAttribute("data-confirm") === "1"){
+      staff = staff.filter(function(s){ return s.id !== rm.getAttribute("data-remove-staff"); });
+      save(K.staff, staff); renderStaff(); toast("Staff removed.");
+    } else {
+      rm.setAttribute("data-confirm", "1"); rm.textContent = "?";
+      toast("Tap ✕ again to remove this staff member.");
+      setTimeout(function(){ rm.removeAttribute("data-confirm"); rm.textContent = "✕"; }, 3000);
+    }
+  }
+});
+
+$("reportMode").addEventListener("click", function(e){
+  var b = e.target.closest("[data-rm]"); if(!b) return;
+  reportMode = b.getAttribute("data-rm");
+  Array.prototype.forEach.call($("reportMode").children, function(x){
+    x.classList.toggle("active", x === b);
+  });
+  $("reportDateWrap").style.display = reportMode === "daily" ? "block" : "none";
+  $("reportMonthWrap").style.display = reportMode === "monthly" ? "block" : "none";
+  renderReport();
+});
+$("reportDate").addEventListener("change", renderReport);
+$("reportMonth").addEventListener("change", renderReport);
+
+$("exportJson").addEventListener("click", exportJson);
+$("exportCsv").addEventListener("click", exportCsv);
+$("importFile").addEventListener("change", function(e){
+  if(e.target.files && e.target.files[0]) importJson(e.target.files[0]);
+  e.target.value = "";
+});
+$("clearData").addEventListener("click", function(){
+  var btn = $("clearData");
+  if(btn.getAttribute("data-confirm") === "1"){
+    bills = []; txns = []; staff = []; att = {}; lastBill = null;
+    [K.bills, K.txns, K.staff, K.att, K.token].forEach(function(k){
+      try{ localStorage.removeItem(k); }catch(e){}
+    });
+    btn.removeAttribute("data-confirm");
+    btn.textContent = "Erase All Data on This Device";
+    clearCart(false); refreshAll();
+    toast("All data erased from this device.");
+  } else {
+    btn.setAttribute("data-confirm", "1");
+    btn.textContent = "Are you sure? Tap again to erase everything";
+    setTimeout(function(){
+      btn.removeAttribute("data-confirm");
+      btn.textContent = "Erase All Data on This Device";
+    }, 4000);
+  }
+});
+
+/* ================= init ================= */
+$("billDateFilter").value = todayKey();
+$("txnDate").value = todayKey();
+$("attDate").value = todayKey();
+$("reportDate").value = todayKey();
+$("reportMonth").value = monthKeyOf(todayKey());
+renderTxnCats();
+refreshAll();
+})();
+</script>
+</body>
+</html>
