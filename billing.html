@@ -84,15 +84,17 @@
   .cat-title::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gold),transparent)}
   .menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px}
   @media(max-width:420px){.menu-grid{grid-template-columns:1fr 1fr}}
-  .item{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);padding:13px 13px 11px;
-    text-align:left;width:100%;display:flex;flex-direction:column;gap:6px;transition:border-color .15s,transform .1s;position:relative}
+  .item{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);padding:0;overflow:hidden;
+    text-align:left;width:100%;display:flex;flex-direction:column;transition:border-color .15s,transform .1s;position:relative}
   .item:active{transform:scale(.98)}
   .item.in-cart{border-color:var(--gold);background:#fffaf0;box-shadow:var(--shadow)}
+  .item img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--gold-soft)}
+  .item .body{padding:10px 12px 11px;display:flex;flex-direction:column;gap:6px;flex:1;width:100%}
   .item .name{font-weight:600;font-size:14.5px;line-height:1.3;color:var(--ink)}
   .item .row{display:flex;align-items:center;justify-content:space-between;margin-top:auto}
   .item .price{font-weight:800;color:var(--maroon);font-size:16px}
   .item .add{width:34px;height:34px;border-radius:50%;background:var(--maroon);color:var(--gold2);display:grid;place-items:center;font-size:20px;font-weight:700;line-height:1}
-  .item .qty-badge{position:absolute;top:-8px;right:-6px;background:var(--gold);color:var(--maroon);font-weight:800;
+  .item .qty-badge{position:absolute;top:8px;right:8px;z-index:2;background:var(--gold);color:var(--maroon);font-weight:800;
     min-width:26px;height:26px;border-radius:999px;display:grid;place-items:center;font-size:13px;padding:0 7px;
     box-shadow:0 3px 8px rgba(74,14,24,.25)}
   .no-results{color:var(--muted);text-align:center;padding:34px 10px;font-size:15px}
@@ -109,6 +111,7 @@
   .cart-lines{margin:14px 0 4px}
   .cart-empty{color:var(--muted);text-align:center;padding:20px 8px;border:1.5px dashed var(--line);border-radius:14px;font-size:14.5px}
   .line{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f0e6d2}
+  .line img{width:46px;height:46px;border-radius:10px;object-fit:cover;flex:0 0 46px;background:var(--gold-soft)}
   .line:last-child{border-bottom:none}
   .line .l-name{flex:1;min-width:0}
   .line .l-name b{display:block;font-size:14.5px;line-height:1.3}
@@ -118,10 +121,6 @@
     font-size:19px;font-weight:800;line-height:1;box-shadow:0 1px 4px rgba(74,14,24,.14)}
   .stepper .q{min-width:28px;text-align:center;font-weight:800;font-size:15px}
   .line .l-amt{font-weight:800;color:var(--maroon);min-width:62px;text-align:right;font-size:15px}
-  .bogo-btn{border:1.5px solid var(--gold);background:#fff8e6;color:var(--maroon);border-radius:999px;
-    padding:6px 10px;font-weight:800;font-size:12px;min-height:34px;white-space:nowrap}
-  .bogo-btn.on{background:var(--green);border-color:var(--green);color:#fff}
-  .free-tag{color:var(--green);font-weight:800}
   .totals{margin-top:12px;border-top:2px solid var(--gold-soft);padding-top:12px;display:grid;gap:7px;font-size:15px}
   .totals .t-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
   .totals .t-row span{color:var(--muted)}
@@ -313,7 +312,6 @@
                 <input type="number" id="discountValue" min="0" step="any" inputmode="decimal" placeholder="0" aria-label="Discount value" />
               </div>
             </div>
-            <div class="t-row" id="bogoRow" style="display:none"><span>Buy 1 Get 1 FREE</span><b id="bogoAmt">− ₹0</b></div>
             <div class="t-row" id="discountRow" style="display:none"><span>Discount amount</span><b id="discountAmt">− ₹0</b></div>
             <div class="t-row grand"><span>Total</span><span id="grandTotal">₹0</span></div>
           </div>
@@ -565,6 +563,19 @@ var MENU = [
 var PRICE = {};
 MENU.forEach(function(g){ g.items.forEach(function(it){ PRICE[it[0]] = it[1]; }); });
 
+/* item photos (assets/item-<slug>.webp), same photos as the menu card */
+var IMG_OVERRIDES = {
+  "Ultimate Kit-Kat Brownie Bowl":"ultimate-kitkat-brownie-bowl",
+  "Kit-Kat Craze Chocolate Bowl":"kitkat-craze-chocolate-bowl",
+  "Professional Pavlova Pot":"professional-pavloa-pot",
+  "The Royal Tres Leches Bowl":"royal-tres-leches-bowl"
+};
+function itemImg(name){
+  var slug = IMG_OVERRIDES[name] || name.toLowerCase()
+    .replace(/&/g, " ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  return "assets/item-" + slug + ".webp";
+}
+
 var EXPENSE_CATS = ["Staff Salary","Rent","Ingredients / Raw Material","Packaging","Electricity","Gas","Transport","Marketing / Ads","Maintenance","Other (Custom)"];
 var INCOME_CATS  = ["Other Income","Advance / Booking","Catering Order","Other (Custom)"];
 
@@ -635,7 +646,6 @@ function claimToken(){
 
 /* ================= cart state ================= */
 var cart = {};            // name -> qty
-var freeQty = {};         // name -> B1G1 free qty (offer days: 25,26,27 Dec & 1 Jan)
 var payment = "Cash";
 var discountType = "amount";
 var editingId = null;
@@ -644,37 +654,16 @@ var activeCat = "All";
 
 function cartItems(){
   return Object.keys(cart).filter(function(n){ return cart[n] > 0; })
-    .map(function(n){ return {name:n, price:PRICE[n] || 0, qty:cart[n],
-      free:Math.min(freeQty[n] || 0, cart[n])}; });
-}
-function bogoEligibleUnits(items){
-  return items.reduce(function(s,i){ return s + (i.price > 39 ? i.qty : 0); }, 0);
+    .map(function(n){ return {name:n, price:PRICE[n] || 0, qty:cart[n]}; });
 }
 function cartTotals(){
   var items = cartItems();
   var sub = items.reduce(function(s,i){ return s + i.price * i.qty; }, 0);
-  var bogo = items.reduce(function(s,i){ return s + i.price * (i.free || 0); }, 0);
-  var afterBogo = Math.max(0, sub - bogo);
   var dv = parseFloat($("discountValue").value) || 0;
-  var disc = discountType === "percent" ? afterBogo * Math.min(dv,100) / 100 : Math.min(dv, afterBogo);
+  var disc = discountType === "percent" ? sub * Math.min(dv,100) / 100 : Math.min(dv, sub);
   disc = Math.round(disc * 100) / 100;
-  return {items:items, subtotal:sub, bogo:bogo, discount:disc,
-          total:Math.max(0, afterBogo - disc),
+  return {items:items, subtotal:sub, discount:disc, total:Math.max(0, sub - disc),
           count:items.reduce(function(s,i){ return s + i.qty; }, 0)};
-}
-function toggleFree(name){
-  var price = PRICE[name] || 0;
-  if(price <= 39){ toast("₹39 items are not under Buy 1 Get 1."); return; }
-  if(name === "Grand Paris Sampler" || name === "Luxury Gift Box"){
-    toast("Gift boxes are not under Buy 1 Get 1."); return; }
-  var items = cartItems();
-  var freeNow = items.reduce(function(s,i){ return s + (i.free || 0); }, 0);
-  var maxFree = Math.floor(bogoEligibleUnits(items) / 2);
-  if(freeNow < maxFree && (freeQty[name] || 0) < (cart[name] || 0)){
-    freeQty[name] = (freeQty[name] || 0) + 1;
-  } else if((freeQty[name] || 0) > 0){ delete freeQty[name]; }
-  else { toast("Add one more paid item first — Buy 1 Get 1 needs 2 items."); return; }
-  renderCart();
 }
 
 /* ================= menu render ================= */
@@ -697,8 +686,9 @@ function renderMenu(){
       var qty = cart[it[0]] || 0;
       html += '<button type="button" class="item' + (qty ? " in-cart" : "") + '" data-add="' + esc(it[0]) + '">' +
         (qty ? '<span class="qty-badge">' + qty + "</span>" : "") +
-        '<span class="name">' + esc(it[0]) + '</span>' +
-        '<span class="row"><span class="price">' + inr(it[1]) + '</span><span class="add">+</span></span></button>';
+        '<img src="' + itemImg(it[0]) + '" alt="' + esc(it[0]) + '" loading="lazy" decoding="async" />' +
+        '<span class="body"><span class="name">' + esc(it[0]) + '</span>' +
+        '<span class="row"><span class="price">' + inr(it[1]) + '</span><span class="add">+</span></span></span></button>';
     });
     html += "</div>";
   });
@@ -713,19 +703,15 @@ function renderCart(){
     box.innerHTML = '<div class="cart-empty">Tap any item to add it to the bill.</div>';
   } else {
     box.innerHTML = t.items.map(function(i){
-      return '<div class="line"><div class="l-name"><b>' + esc(i.name) + "</b><span>" + inr(i.price) + " each" +
-        (i.free ? ' · <span class="free-tag">' + i.free + " FREE (B1G1)</span>" : "") + "</span></div>" +
-        '<button type="button" class="bogo-btn' + (i.free ? " on" : "") + '" data-free="' + esc(i.name) + '">' +
-        (i.free ? "FREE ✓" : "B1G1 FREE") + "</button>" +
+      return '<div class="line"><img src="' + itemImg(i.name) + '" alt="" loading="lazy" decoding="async" />' +
+        '<div class="l-name"><b>' + esc(i.name) + "</b><span>" + inr(i.price) + " each</span></div>" +
         '<div class="stepper"><button type="button" data-dec="' + esc(i.name) + '" aria-label="Reduce quantity">−</button>' +
         '<span class="q">' + i.qty + '</span>' +
         '<button type="button" data-inc="' + esc(i.name) + '" aria-label="Increase quantity">+</button></div>' +
-        '<div class="l-amt">' + inr(i.price * (i.qty - (i.free || 0))) + "</div></div>";
+        '<div class="l-amt">' + inr(i.price * i.qty) + "</div></div>";
     }).join("");
   }
   $("subTotal").textContent = inr(t.subtotal);
-  $("bogoRow").style.display = t.bogo > 0 ? "flex" : "none";
-  $("bogoAmt").textContent = "− " + inr(t.bogo);
   $("discountRow").style.display = t.discount > 0 ? "flex" : "none";
   $("discountAmt").textContent = "− " + inr(t.discount);
   $("grandTotal").textContent = inr(t.total);
@@ -751,7 +737,7 @@ function updateHeader(){
 function refreshBilling(){ renderChips(); renderMenu(); renderCart(); }
 
 function clearCart(keepSuccess){
-  cart = {}; freeQty = {}; editingId = null;
+  cart = {}; editingId = null;
   $("customerName").value = ""; $("discountValue").value = "";
   setDiscountType("amount"); setPayment("Cash");
   $("editBanner").classList.remove("show");
@@ -782,13 +768,13 @@ function saveBill(){
     bill = bills.filter(function(b){ return b.id === editingId; })[0];
     if(!bill){ editingId = null; return saveBill(); }
     bill.customer = name; bill.items = t.items; bill.subtotal = t.subtotal;
-    bill.discount = t.discount; bill.bogo = t.bogo; bill.discountType = discountType; bill.discountValue = dv;
+    bill.discount = t.discount; bill.discountType = discountType; bill.discountValue = dv;
     bill.total = t.total; bill.payment = payment; bill.editedAt = new Date().toISOString();
   } else {
     var now = new Date();
     bill = {
       id: uid(), token: claimToken(), dateKey: dateKey(now), createdAt: now.toISOString(),
-      customer: name, items: t.items, subtotal: t.subtotal, discount: t.discount, bogo: t.bogo,
+      customer: name, items: t.items, subtotal: t.subtotal, discount: t.discount,
       discountType: discountType, discountValue: dv, total: t.total, payment: payment
     };
     bills.push(bill);
@@ -813,10 +799,10 @@ function afterSave(bill, printMode){
 function slipHTML(bill, kind){
   var rows = bill.items.map(function(i){
     if(kind === "kitchen"){
-      return "<tr><td class=\"qty\">" + i.qty + " ×</td><td>" + esc(i.name) + (i.free ? " (" + i.free + " FREE B1G1)" : "") + "</td></tr>";
+      return "<tr><td class=\"qty\">" + i.qty + " ×</td><td>" + esc(i.name) + "</td></tr>";
     }
-    return "<tr><td>" + esc(i.name) + (i.free ? " (" + i.free + " FREE)" : "") + "<br>" + i.qty + " × " + inr(i.price) + "</td>" +
-      '<td class="r">' + inr(i.price * (i.qty - (i.free || 0))) + "</td></tr>";
+    return "<tr><td>" + esc(i.name) + "<br>" + i.qty + " × " + inr(i.price) + "</td>" +
+      '<td class="r">' + inr(i.price * i.qty) + "</td></tr>";
   }).join("");
   var head = '<div class="c"><div class="shop">THE PARIS DESSERTS</div>' +
     '<div class="sub">' + (kind === "kitchen" ? "Kitchen Copy" : "Customer Bill") + "</div></div>" +
@@ -830,7 +816,6 @@ function slipHTML(bill, kind){
   }
   return '<div class="slip">' + head + "<hr><table>" + rows + "</table><hr><table>" +
     "<tr><td>Subtotal</td><td class=\"r\">" + inr(bill.subtotal) + "</td></tr>" +
-    (bill.bogo > 0 ? "<tr><td>Buy 1 Get 1 FREE</td><td class=\"r\">− " + inr(bill.bogo) + "</td></tr>" : "") +
     (bill.discount > 0 ? "<tr><td>Discount</td><td class=\"r\">− " + inr(bill.discount) + "</td></tr>" : "") +
     '<tr class="grand"><td>TOTAL</td><td class="r">' + inr(bill.total) + "</td></tr>" +
     "<tr><td>Payment</td><td class=\"r\">" + esc(bill.payment) + "</td></tr></table>" +
@@ -889,9 +874,8 @@ function renderBills(){
 function findBill(id){ return bills.filter(function(b){ return b.id === id; })[0]; }
 function editBill(id){
   var b = findBill(id); if(!b) return;
-  cart = {}; freeQty = {};
-  b.items.forEach(function(i){ cart[i.name] = i.qty; if(i.free) freeQty[i.name] = i.free;
-    if(!(i.name in PRICE)) PRICE[i.name] = i.price; });
+  cart = {};
+  b.items.forEach(function(i){ cart[i.name] = i.qty; if(!(i.name in PRICE)) PRICE[i.name] = i.price; });
   editingId = b.id;
   $("customerName").value = b.customer || "";
   $("discountValue").value = b.discountValue || "";
@@ -1164,13 +1148,9 @@ $("menuList").addEventListener("click", function(e){
 });
 $("menuSearch").addEventListener("input", renderMenu);
 $("cartLines").addEventListener("click", function(e){
-  var freeBtn = e.target.closest("[data-free]");
-  if(freeBtn){ toggleFree(freeBtn.getAttribute("data-free")); return; }
   var inc = e.target.closest("[data-inc]"), dec = e.target.closest("[data-dec]");
   if(inc){ var n1 = inc.getAttribute("data-inc"); cart[n1] = (cart[n1] || 0) + 1; }
-  else if(dec){ var n2 = dec.getAttribute("data-dec"); cart[n2] = Math.max(0, (cart[n2] || 0) - 1);
-    if((freeQty[n2] || 0) > cart[n2]) freeQty[n2] = cart[n2];
-    if(!cart[n2]){ delete cart[n2]; delete freeQty[n2]; } }
+  else if(dec){ var n2 = dec.getAttribute("data-dec"); cart[n2] = Math.max(0, (cart[n2] || 0) - 1); if(!cart[n2]) delete cart[n2]; }
   else return;
   renderMenu(); renderCart();
 });
