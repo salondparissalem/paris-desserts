@@ -118,6 +118,10 @@
     font-size:19px;font-weight:800;line-height:1;box-shadow:0 1px 4px rgba(74,14,24,.14)}
   .stepper .q{min-width:28px;text-align:center;font-weight:800;font-size:15px}
   .line .l-amt{font-weight:800;color:var(--maroon);min-width:62px;text-align:right;font-size:15px}
+  .bogo-btn{border:1.5px solid var(--gold);background:#fff8e6;color:var(--maroon);border-radius:999px;
+    padding:6px 10px;font-weight:800;font-size:12px;min-height:34px;white-space:nowrap}
+  .bogo-btn.on{background:var(--green);border-color:var(--green);color:#fff}
+  .free-tag{color:var(--green);font-weight:800}
   .totals{margin-top:12px;border-top:2px solid var(--gold-soft);padding-top:12px;display:grid;gap:7px;font-size:15px}
   .totals .t-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
   .totals .t-row span{color:var(--muted)}
@@ -309,6 +313,7 @@
                 <input type="number" id="discountValue" min="0" step="any" inputmode="decimal" placeholder="0" aria-label="Discount value" />
               </div>
             </div>
+            <div class="t-row" id="bogoRow" style="display:none"><span>Buy 1 Get 1 FREE</span><b id="bogoAmt">− ₹0</b></div>
             <div class="t-row" id="discountRow" style="display:none"><span>Discount amount</span><b id="discountAmt">− ₹0</b></div>
             <div class="t-row grand"><span>Total</span><span id="grandTotal">₹0</span></div>
           </div>
@@ -630,6 +635,7 @@ function claimToken(){
 
 /* ================= cart state ================= */
 var cart = {};            // name -> qty
+var freeQty = {};         // name -> B1G1 free qty (offer days: 25,26,27 Dec & 1 Jan)
 var payment = "Cash";
 var discountType = "amount";
 var editingId = null;
@@ -638,16 +644,37 @@ var activeCat = "All";
 
 function cartItems(){
   return Object.keys(cart).filter(function(n){ return cart[n] > 0; })
-    .map(function(n){ return {name:n, price:PRICE[n] || 0, qty:cart[n]}; });
+    .map(function(n){ return {name:n, price:PRICE[n] || 0, qty:cart[n],
+      free:Math.min(freeQty[n] || 0, cart[n])}; });
+}
+function bogoEligibleUnits(items){
+  return items.reduce(function(s,i){ return s + (i.price > 39 ? i.qty : 0); }, 0);
 }
 function cartTotals(){
   var items = cartItems();
   var sub = items.reduce(function(s,i){ return s + i.price * i.qty; }, 0);
+  var bogo = items.reduce(function(s,i){ return s + i.price * (i.free || 0); }, 0);
+  var afterBogo = Math.max(0, sub - bogo);
   var dv = parseFloat($("discountValue").value) || 0;
-  var disc = discountType === "percent" ? sub * Math.min(dv,100) / 100 : Math.min(dv, sub);
+  var disc = discountType === "percent" ? afterBogo * Math.min(dv,100) / 100 : Math.min(dv, afterBogo);
   disc = Math.round(disc * 100) / 100;
-  return {items:items, subtotal:sub, discount:disc, total:Math.max(0, sub - disc),
+  return {items:items, subtotal:sub, bogo:bogo, discount:disc,
+          total:Math.max(0, afterBogo - disc),
           count:items.reduce(function(s,i){ return s + i.qty; }, 0)};
+}
+function toggleFree(name){
+  var price = PRICE[name] || 0;
+  if(price <= 39){ toast("₹39 items are not under Buy 1 Get 1."); return; }
+  if(name === "Grand Paris Sampler" || name === "Luxury Gift Box"){
+    toast("Gift boxes are not under Buy 1 Get 1."); return; }
+  var items = cartItems();
+  var freeNow = items.reduce(function(s,i){ return s + (i.free || 0); }, 0);
+  var maxFree = Math.floor(bogoEligibleUnits(items) / 2);
+  if(freeNow < maxFree && (freeQty[name] || 0) < (cart[name] || 0)){
+    freeQty[name] = (freeQty[name] || 0) + 1;
+  } else if((freeQty[name] || 0) > 0){ delete freeQty[name]; }
+  else { toast("Add one more paid item first — Buy 1 Get 1 needs 2 items."); return; }
+  renderCart();
 }
 
 /* ================= menu render ================= */
@@ -686,14 +713,19 @@ function renderCart(){
     box.innerHTML = '<div class="cart-empty">Tap any item to add it to the bill.</div>';
   } else {
     box.innerHTML = t.items.map(function(i){
-      return '<div class="line"><div class="l-name"><b>' + esc(i.name) + "</b><span>" + inr(i.price) + " each</span></div>" +
+      return '<div class="line"><div class="l-name"><b>' + esc(i.name) + "</b><span>" + inr(i.price) + " each" +
+        (i.free ? ' · <span class="free-tag">' + i.free + " FREE (B1G1)</span>" : "") + "</span></div>" +
+        '<button type="button" class="bogo-btn' + (i.free ? " on" : "") + '" data-free="' + esc(i.name) + '">' +
+        (i.free ? "FREE ✓" : "B1G1 FREE") + "</button>" +
         '<div class="stepper"><button type="button" data-dec="' + esc(i.name) + '" aria-label="Reduce quantity">−</button>' +
         '<span class="q">' + i.qty + '</span>' +
         '<button type="button" data-inc="' + esc(i.name) + '" aria-label="Increase quantity">+</button></div>' +
-        '<div class="l-amt">' + inr(i.price * i.qty) + "</div></div>";
+        '<div class="l-amt">' + inr(i.price * (i.qty - (i.free || 0))) + "</div></div>";
     }).join("");
   }
   $("subTotal").textContent = inr(t.subtotal);
+  $("bogoRow").style.display = t.bogo > 0 ? "flex" : "none";
+  $("bogoAmt").textContent = "− " + inr(t.bogo);
   $("discountRow").style.display = t.discount > 0 ? "flex" : "none";
   $("discountAmt").textContent = "− " + inr(t.discount);
   $("grandTotal").textContent = inr(t.total);
@@ -719,7 +751,7 @@ function updateHeader(){
 function refreshBilling(){ renderChips(); renderMenu(); renderCart(); }
 
 function clearCart(keepSuccess){
-  cart = {}; editingId = null;
+  cart = {}; freeQty = {}; editingId = null;
   $("customerName").value = ""; $("discountValue").value = "";
   setDiscountType("amount"); setPayment("Cash");
   $("editBanner").classList.remove("show");
@@ -750,13 +782,13 @@ function saveBill(){
     bill = bills.filter(function(b){ return b.id === editingId; })[0];
     if(!bill){ editingId = null; return saveBill(); }
     bill.customer = name; bill.items = t.items; bill.subtotal = t.subtotal;
-    bill.discount = t.discount; bill.discountType = discountType; bill.discountValue = dv;
+    bill.discount = t.discount; bill.bogo = t.bogo; bill.discountType = discountType; bill.discountValue = dv;
     bill.total = t.total; bill.payment = payment; bill.editedAt = new Date().toISOString();
   } else {
     var now = new Date();
     bill = {
       id: uid(), token: claimToken(), dateKey: dateKey(now), createdAt: now.toISOString(),
-      customer: name, items: t.items, subtotal: t.subtotal, discount: t.discount,
+      customer: name, items: t.items, subtotal: t.subtotal, discount: t.discount, bogo: t.bogo,
       discountType: discountType, discountValue: dv, total: t.total, payment: payment
     };
     bills.push(bill);
@@ -781,10 +813,10 @@ function afterSave(bill, printMode){
 function slipHTML(bill, kind){
   var rows = bill.items.map(function(i){
     if(kind === "kitchen"){
-      return "<tr><td class=\"qty\">" + i.qty + " ×</td><td>" + esc(i.name) + "</td></tr>";
+      return "<tr><td class=\"qty\">" + i.qty + " ×</td><td>" + esc(i.name) + (i.free ? " (" + i.free + " FREE B1G1)" : "") + "</td></tr>";
     }
-    return "<tr><td>" + esc(i.name) + "<br>" + i.qty + " × " + inr(i.price) + "</td>" +
-      '<td class="r">' + inr(i.price * i.qty) + "</td></tr>";
+    return "<tr><td>" + esc(i.name) + (i.free ? " (" + i.free + " FREE)" : "") + "<br>" + i.qty + " × " + inr(i.price) + "</td>" +
+      '<td class="r">' + inr(i.price * (i.qty - (i.free || 0))) + "</td></tr>";
   }).join("");
   var head = '<div class="c"><div class="shop">THE PARIS DESSERTS</div>' +
     '<div class="sub">' + (kind === "kitchen" ? "Kitchen Copy" : "Customer Bill") + "</div></div>" +
@@ -798,6 +830,7 @@ function slipHTML(bill, kind){
   }
   return '<div class="slip">' + head + "<hr><table>" + rows + "</table><hr><table>" +
     "<tr><td>Subtotal</td><td class=\"r\">" + inr(bill.subtotal) + "</td></tr>" +
+    (bill.bogo > 0 ? "<tr><td>Buy 1 Get 1 FREE</td><td class=\"r\">− " + inr(bill.bogo) + "</td></tr>" : "") +
     (bill.discount > 0 ? "<tr><td>Discount</td><td class=\"r\">− " + inr(bill.discount) + "</td></tr>" : "") +
     '<tr class="grand"><td>TOTAL</td><td class="r">' + inr(bill.total) + "</td></tr>" +
     "<tr><td>Payment</td><td class=\"r\">" + esc(bill.payment) + "</td></tr></table>" +
@@ -856,8 +889,9 @@ function renderBills(){
 function findBill(id){ return bills.filter(function(b){ return b.id === id; })[0]; }
 function editBill(id){
   var b = findBill(id); if(!b) return;
-  cart = {};
-  b.items.forEach(function(i){ cart[i.name] = i.qty; if(!(i.name in PRICE)) PRICE[i.name] = i.price; });
+  cart = {}; freeQty = {};
+  b.items.forEach(function(i){ cart[i.name] = i.qty; if(i.free) freeQty[i.name] = i.free;
+    if(!(i.name in PRICE)) PRICE[i.name] = i.price; });
   editingId = b.id;
   $("customerName").value = b.customer || "";
   $("discountValue").value = b.discountValue || "";
@@ -1130,9 +1164,13 @@ $("menuList").addEventListener("click", function(e){
 });
 $("menuSearch").addEventListener("input", renderMenu);
 $("cartLines").addEventListener("click", function(e){
+  var freeBtn = e.target.closest("[data-free]");
+  if(freeBtn){ toggleFree(freeBtn.getAttribute("data-free")); return; }
   var inc = e.target.closest("[data-inc]"), dec = e.target.closest("[data-dec]");
   if(inc){ var n1 = inc.getAttribute("data-inc"); cart[n1] = (cart[n1] || 0) + 1; }
-  else if(dec){ var n2 = dec.getAttribute("data-dec"); cart[n2] = Math.max(0, (cart[n2] || 0) - 1); if(!cart[n2]) delete cart[n2]; }
+  else if(dec){ var n2 = dec.getAttribute("data-dec"); cart[n2] = Math.max(0, (cart[n2] || 0) - 1);
+    if((freeQty[n2] || 0) > cart[n2]) freeQty[n2] = cart[n2];
+    if(!cart[n2]){ delete cart[n2]; delete freeQty[n2]; } }
   else return;
   renderMenu(); renderCart();
 });
